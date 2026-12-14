@@ -1,0 +1,115 @@
+name: stratigraph
+summary: 'Earth surface and deep earth reference: Macrostrat stratigraphic units and columns, MRDS mineral
+  deposit occurrences; soils (NRCS Soil Survey Lab), elevation and lidar (USGS 3DEP), wetlands (USFWS
+  NWI) and geochemistry (EarthChem) are verified adjacent scopes with blocked or pending surfaces. Read-only.'
+description: Reads stratigraphic units, columns and mineral deposit occurrences from Macrostrat and MRDS.
+kind: rest
+upstreams:
+- prefix: macrostrat
+  auth: none
+  base_url_env: STRATIGRAPH_MACROSTRAT_BASE_URL
+  record:
+    class: MacrostratUnit
+    parent: ScientificEntity
+  operations:
+  - name: unit_by_id
+    method: GET
+    path: /api/units/{id}
+    summary: One stratigraphic unit by Macrostrat id.
+  - name: unit_search
+    method: GET
+    path: /api/units
+    summary: Search stratigraphic units (requires at least one filter parameter).
+  - name: column_by_id
+    method: GET
+    path: /api/columns/{id}
+    summary: One stratigraphic column by id.
+  - name: column_search
+    method: GET
+    path: /api/columns
+    summary: Search stratigraphic columns.
+- prefix: mrds
+  auth: none
+  base_url_env: STRATIGRAPH_MRDS_BASE_URL
+  record:
+    class: MrdsDeposit
+    parent: ScientificEntity
+  operations:
+  - name: deposit_feature
+    method: GET
+    path: /arcgis/rest/services/MRDS/Public_MRDS_WFS/MapServer/0/query
+    summary: Mineral deposit features via the MRDS WFS query endpoint.
+    query:
+    - where
+    - objectIds
+    - outFields
+    - outSR
+    - f
+    - resultOffset
+    - resultRecordCount
+  - name: wms_capabilities
+    method: GET
+    path: /arcgis/rest/services/MRDS/Public_MRDS_WMS/MapServer/WMSServer
+    summary: WMS service capabilities document (request=GetCapabilities).
+    query:
+    - service
+    - version
+    - request
+joins:
+- question: Which stratigraph units and deposits carry the minerals that periodica catalogs as compounds
+    and the identities that concordance resolves?
+  connectors:
+  - periodica-connector
+  - concordance-connector
+  keys: unit names and deposit names to QIDs and compound identities
+  owl: MacrostratUnit mineralAnalogue core:ChemicalEntityTerm; MrdsDeposit depositIdentity core:Entity
+  properties:
+  - name: mineralAnalogue
+    domain: MacrostratUnit
+    range: ChemicalEntityTerm
+  - name: depositIdentity
+    domain: MrdsDeposit
+    range: ScientificEntity
+  shacl: every unit names its mineral analogue; every deposit carries an identity
+  uql: SELECT ?u ?c WHERE { ?u a st:MacrostratUnit ; st:mineralAnalogue ?c }
+- question: Where do the soils, wetlands and ground conditions stratigraph maps overlap the flood zones
+    and parcels that breakwater and deedline track?
+  connectors:
+  - breakwater-connector
+  - deedline-connector
+  keys: unit and deposit geography to flood zone and parcel geography
+  owl: MacrostratUnit groundRegion core:Region; MrdsDeposit depositRegion core:Region
+  properties:
+  - name: groundRegion
+    domain: MacrostratUnit
+    range: Region
+  - name: depositRegion
+    domain: MrdsDeposit
+    range: Region
+  shacl: every ground record names the region it covers
+  uql: SELECT ?g ?r WHERE { ?g a st:MacrostratUnit ; st:groundRegion ?r }
+- question: Which stratigraph rocks and units underlie the communities and utility sites townsquare and
+    utilityline catalog?
+  connectors:
+  - townsquare-connector
+  - utilityline-connector
+  keys: unit geography to community geography and utility site geography
+  owl: MacrostratUnit underlyingRegion core:Region
+  properties:
+  - name: underlyingRegion
+    domain: MacrostratUnit
+    range: Region
+  shacl: every unit names the region it underlies
+  uql: SELECT ?u ?r WHERE { ?u a st:MacrostratUnit ; st:underlyingRegion ?r }
+- question: Which fieldguide taxa and occurrences are recorded against the stratigraph units and deposits
+    in the same region?
+  connectors:
+  - fieldguide-connector
+  keys: unit and deposit geography to occurrence geography
+  owl: MrdsDeposit fossilBearingRegion core:Region
+  properties:
+  - name: fossilBearingRegion
+    domain: MrdsDeposit
+    range: Region
+  shacl: every fossil-bearing region names its unit
+  uql: SELECT ?d ?r WHERE { ?d a st:MrdsDeposit ; st:fossilBearingRegion ?r }

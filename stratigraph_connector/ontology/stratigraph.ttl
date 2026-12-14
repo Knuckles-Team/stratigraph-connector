@@ -17,6 +17,31 @@
     rdfs:label "Mrds Deposit" ;
     rdfs:comment "A mrds deposit record the connector serves." .
 
+:SoilMapUnit a owl:Class ;
+    rdfs:subClassOf core:Region, core:Concept ;
+    rdfs:label "Soil Map Unit" ;
+    rdfs:comment "A soil map unit record the connector serves." .
+
+:ElevationPoint a owl:Class ;
+    rdfs:subClassOf core:Feature, core:Concept ;
+    rdfs:label "Elevation Point" ;
+    rdfs:comment "A elevation point record the connector serves." .
+
+:ElevationSurface a owl:Class ;
+    rdfs:subClassOf core:Feature, core:Concept ;
+    rdfs:label "Elevation Surface" ;
+    rdfs:comment "A elevation surface record the connector serves." .
+
+:LidarTileIndex a owl:Class ;
+    rdfs:subClassOf core:Feature, core:Concept ;
+    rdfs:label "Lidar Tile Index" ;
+    rdfs:comment "A lidar tile index record the connector serves." .
+
+:WetlandFeature a owl:Class ;
+    rdfs:subClassOf core:Feature, core:Concept ;
+    rdfs:label "Wetland Feature" ;
+    rdfs:comment "A wetland feature record the connector serves." .
+
 :mineralAnalogue a owl:ObjectProperty ;
     rdfs:label "mineral analogue" ;
     rdfs:comment "Links a macrostrat unit to the chemicalentityterm it joins on." ;
@@ -51,4 +76,34 @@
     rdfs:label "fossil bearing region" ;
     rdfs:comment "Links a mrds deposit to the region it joins on." ;
     rdfs:domain :MrdsDeposit ;
+    rdfs:range core:Region .
+
+:soilRegion a owl:ObjectProperty ;
+    rdfs:label "soil region" ;
+    rdfs:comment "Links a soil map unit to the region it joins on." ;
+    rdfs:domain :SoilMapUnit ;
+    rdfs:range core:Region .
+
+:elevationPlace a owl:ObjectProperty ;
+    rdfs:label "elevation place" ;
+    rdfs:comment "Links a elevation point to the place it joins on." ;
+    rdfs:domain :ElevationPoint ;
+    rdfs:range core:Place .
+
+:surfaceRegion a owl:ObjectProperty ;
+    rdfs:label "surface region" ;
+    rdfs:comment "Links a elevation surface to the region it joins on." ;
+    rdfs:domain :ElevationSurface ;
+    rdfs:range core:Region .
+
+:tileRegion a owl:ObjectProperty ;
+    rdfs:label "tile region" ;
+    rdfs:comment "Links a lidar tile index to the region it joins on." ;
+    rdfs:domain :LidarTileIndex ;
+    rdfs:range core:Region .
+
+:wetlandRegion a owl:ObjectProperty ;
+    rdfs:label "wetland region" ;
+    rdfs:comment "Links a wetland feature to the region it joins on." ;
+    rdfs:domain :WetlandFeature ;
     rdfs:range core:Region .

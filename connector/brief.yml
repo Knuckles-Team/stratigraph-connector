@@ -55,6 +55,109 @@ upstreams:
     - service
     - version
     - request
+- prefix: sda
+  auth: none
+  base_url_env: STRATIGRAPH_SDA_BASE_URL
+  record:
+    class: SoilMapUnit
+    parent: Region
+  operations:
+  - name: soil_map_units
+    method: POST
+    path: /Tabular/post.rest
+    summary: Soil Data Access query returning soil map units (key, symbol, name) for a point or box.
+    body:
+    - query
+    fixed:
+      format: JSON+COLUMNNAME
+  - name: soil_capability
+    method: POST
+    path: /Tabular/post.rest
+    summary: Soil Data Access query returning component names and capability class.
+    body:
+    - query
+    fixed:
+      format: JSON+COLUMNNAME
+- prefix: epqs
+  auth: none
+  base_url_env: STRATIGRAPH_EPQS_BASE_URL
+  record:
+    class: ElevationPoint
+    parent: https://knuckles-team.github.io/ontology/core#Feature
+  operations:
+  - name: elevation_point
+    method: GET
+    path: /v1/json
+    summary: Elevation value at a point from the National Map Elevation Point Query Service.
+    query:
+    - x
+    - y
+    - wkid
+    - units
+    - includeDate
+- prefix: threedep
+  auth: none
+  base_url_env: STRATIGRAPH_3DEP_BASE_URL
+  record:
+    class: ElevationSurface
+    parent: https://knuckles-team.github.io/ontology/core#Feature
+  operations:
+  - name: elevation_surface
+    method: GET
+    path: /arcgis/rest/services/3DEPElevation/ImageServer/exportImage
+    summary: Elevation surface raster over a bounding box (3DEP image service export).
+    query:
+    - bbox
+    - bboxSR
+    - size
+    - imageSR
+    - format
+    - pixelType
+    - f
+    guards:
+    - arg: bbox
+      bbox_max_area: 0.01
+- prefix: tnm
+  auth: none
+  base_url_env: STRATIGRAPH_TNM_BASE_URL
+  record:
+    class: LidarTileIndex
+    parent: https://knuckles-team.github.io/ontology/core#Feature
+  operations:
+  - name: lidar_tile_index
+    method: GET
+    path: /api/v1/products
+    summary: Lidar point cloud tiles that cover a bounding box (National Map product index).
+    query:
+    - datasets
+    - bbox
+    - max
+    - offset
+    - prodFormats
+    guards:
+    - arg: bbox
+      bbox_max_area: 0.25
+- prefix: nwi
+  auth: none
+  base_url_env: STRATIGRAPH_NWI_BASE_URL
+  record:
+    class: WetlandFeature
+    parent: https://knuckles-team.github.io/ontology/core#Feature
+  operations:
+  - name: wetland_features
+    method: GET
+    path: /wetlandsmapservice/rest/services/Wetlands/MapServer/0/query
+    summary: Mapped wetland polygons with their classification code for a bounding box.
+    query:
+    - where
+    - geometry
+    - geometryType
+    - spatialRel
+    - inSR
+    - outFields
+    - returnGeometry
+    - resultRecordCount
+    - f
 joins:
 - question: Which stratigraph units and deposits carry the minerals that periodica catalogs as compounds
     and the identities that concordance resolves?
@@ -113,3 +216,29 @@ joins:
     range: Region
   shacl: every fossil-bearing region names its unit
   uql: SELECT ?d ?r WHERE { ?d a st:MrdsDeposit ; st:fossilBearingRegion ?r }
+- question: Which stratigraph soil map units, elevation surfaces, lidar tiles and wetland features cover
+    the flood zones and parcels that breakwater and deedline track?
+  connectors:
+  - breakwater-connector
+  - deedline-connector
+  keys: map unit key, bounding box and wetland code to flood zone and parcel geography
+  owl: SoilMapUnit soilRegion core:Region; ElevationPoint elevationPlace core:Place; ElevationSurface
+    surfaceRegion core:Region; LidarTileIndex tileRegion core:Region; WetlandFeature wetlandRegion core:Region
+  properties:
+  - name: soilRegion
+    domain: SoilMapUnit
+    range: Region
+  - name: elevationPlace
+    domain: ElevationPoint
+    range: Place
+  - name: surfaceRegion
+    domain: ElevationSurface
+    range: Region
+  - name: tileRegion
+    domain: LidarTileIndex
+    range: Region
+  - name: wetlandRegion
+    domain: WetlandFeature
+    range: Region
+  shacl: every soil map unit, surface, tile index and wetland feature names the region it covers
+  uql: SELECT ?w ?r WHERE { ?w a st:WetlandFeature ; st:wetlandRegion ?r }

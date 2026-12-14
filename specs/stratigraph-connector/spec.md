@@ -95,3 +95,18 @@ The join properties the ontology declares for this question:
 The join properties the ontology declares for this question:
 
 - `:fossilBearingRegion` joins `:MrdsDeposit` onto the declared core class `core:Region`.
+
+### CQ-5 Which stratigraph soil map units, elevation surfaces, lidar tiles and wetland features cover the flood zones and parcels that breakwater and deedline track?
+
+- Join keys: map unit key, bounding box and wetland code to flood zone and parcel geography
+- OWL: SoilMapUnit soilRegion core:Region; ElevationPoint elevationPlace core:Place; ElevationSurface surfaceRegion core:Region; LidarTileIndex tileRegion core:Region; WetlandFeature wetlandRegion core:Region
+- SHACL: every soil map unit, surface, tile index and wetland feature names the region it covers
+- UQL: SELECT ?w ?r WHERE { ?w a st:WetlandFeature ; st:wetlandRegion ?r }
+
+The join properties the ontology declares for this question:
+
+- `:soilRegion` joins `:SoilMapUnit` onto the declared core class `core:Region`.
+- `:elevationPlace` joins `:ElevationPoint` onto the declared core class `core:Place`.
+- `:surfaceRegion` joins `:ElevationSurface` onto the declared core class `core:Region`.
+- `:tileRegion` joins `:LidarTileIndex` onto the declared core class `core:Region`.
+- `:wetlandRegion` joins `:WetlandFeature` onto the declared core class `core:Region`.

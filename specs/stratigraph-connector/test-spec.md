@@ -26,6 +26,6 @@ this repository copies none of them.
 
 ## Row test entries
 
-- `CONN-STRATIGRAPH-CONNECTOR-R004`: `tests/test_api_client.py::test_soil_operations_call_their_endpoints` (planned): each soil operation calls its endpoint and a blocked surface refuses UPSTREAM_UNAVAILABLE.
-- `CONN-STRATIGRAPH-CONNECTOR-R005`: `tests/test_api_client.py::test_elevation_operations_call_their_endpoints` (planned): each elevation operation calls its endpoint and an oversized bounding box refuses INVALID_ARGUMENT.
-- `CONN-STRATIGRAPH-CONNECTOR-R006`: `tests/test_api_client.py::test_wetland_operations_call_their_endpoints` (planned): each wetland operation calls its endpoint and a blocked surface refuses UPSTREAM_UNAVAILABLE.
+- `CONN-STRATIGRAPH-CONNECTOR-R004`: `tests/test_land_reads.py::test_soil_operations_call_their_endpoints`: each soil operation calls its endpoint and a blocked surface refuses UPSTREAM_UNAVAILABLE.
+- `CONN-STRATIGRAPH-CONNECTOR-R005`: `tests/test_land_reads.py::test_elevation_point_calls_its_endpoint` and `tests/test_land_reads.py::test_an_oversized_or_malformed_box_refuses_before_any_request`: each elevation operation calls its endpoint and an oversized bounding box refuses INVALID_ARGUMENT.
+- `CONN-STRATIGRAPH-CONNECTOR-R006`: `tests/test_land_reads.py::test_wetland_features_calls_its_endpoint_and_returns_the_classification`: each wetland operation calls its endpoint and a blocked surface refuses UPSTREAM_UNAVAILABLE.

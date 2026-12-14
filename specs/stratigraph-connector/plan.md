@@ -6,7 +6,7 @@ Code: ../../stratigraph_connector/api_client.py ../../stratigraph_connector/conn
 
 ## Summary
 
-The connector serves one tool per brief operation across its upstreams and declares its sources, contracts, prompts, skills and ontology as data. The spec states the 4 fleet joins its classes make. A fleet agent reaches it through arbora. The runtime owner is `scion-sdk`, whose `Connector` and `client_factory` this package reuses.
+The connector serves one tool per brief operation across its upstreams and declares its sources, contracts, prompts, skills and ontology as data. The spec states the 5 fleet joins its classes make. A fleet agent reaches it through arbora. The runtime owner is `scion-sdk`, whose `Connector` and `client_factory` this package reuses.
 
 ## Technical Context
 

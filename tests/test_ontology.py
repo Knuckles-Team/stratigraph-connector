@@ -18,6 +18,11 @@ JOINS = (
     ("depositRegion", "Region"),
     ("underlyingRegion", "Region"),
     ("fossilBearingRegion", "Region"),
+    ("soilRegion", "Region"),
+    ("elevationPlace", "Place"),
+    ("surfaceRegion", "Region"),
+    ("tileRegion", "Region"),
+    ("wetlandRegion", "Region"),
 )
 
 

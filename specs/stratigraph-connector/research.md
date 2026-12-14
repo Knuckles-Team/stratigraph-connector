@@ -4,25 +4,25 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 ## Grounding
 
-- Entry point: `stratigraph_connector/__init__.py:8` declares the SDK `Connector` over the brief's clients, one prefix per upstream.
-- Caller: each served tool calls `stratigraph_connector/api_client.py:51` (the brief's operations).
-- Guard: `stratigraph_connector/api_client.py:45` refuses an empty id before any request.
-- Client: `stratigraph_connector/auth.py:11` builds the SDK-governed HTTP client of each upstream.
+- Entry point: `stratigraph_connector/__init__.py:24` declares the SDK `Connector` over the brief's clients, one prefix per upstream.
+- Caller: each served tool calls `stratigraph_connector/api_client.py:67` (the brief's operations).
+- Guard: `stratigraph_connector/api_client.py:61` refuses an empty id before any request.
+- Client: `stratigraph_connector/auth.py:19` builds the SDK-governed HTTP client of each upstream.
 - Contract: `stratigraph_connector/connector_contracts.py:9` re-exports the served tuples; the declarations live one module per resource in `stratigraph_connector/contracts/`, each step declaring the refusals its call can produce.
 - Source declaration: `stratigraph_connector/connector_sources.py:7` holds the declared sources.
 - Ontology: `stratigraph_connector/ontology/stratigraph.ttl:10` declares the record classes with their catalog parents and the join properties.
-- Tests: `tests/test_api_client.py:90` binds row `CONN-STRATIGRAPH-CONNECTOR-R001`.
+- Tests: `tests/test_api_client.py:200` binds row `CONN-STRATIGRAPH-CONNECTOR-R001`.
 - Existing rows: `CONN-STRATIGRAPH-CONNECTOR-R001`, `CONN-STRATIGRAPH-CONNECTOR-R002`, `CONN-STRATIGRAPH-CONNECTOR-R003` in [requirements.md](requirements.md).
-- Test of the guard: `tests/test_api_client.py:157` binds row `CONN-STRATIGRAPH-CONNECTOR-R002`.
-- Refusals: `tests/test_api_client.py:141` binds row `CONN-STRATIGRAPH-CONNECTOR-R002` over every contract step.
-- Join test: `tests/test_ontology.py:26` binds row `CONN-STRATIGRAPH-CONNECTOR-R003`.
+- Test of the guard: `tests/test_api_client.py:313` binds row `CONN-STRATIGRAPH-CONNECTOR-R002`.
+- Refusals: `tests/test_api_client.py:251` binds row `CONN-STRATIGRAPH-CONNECTOR-R002` over every contract step.
+- Join test: `tests/test_ontology.py:31` binds row `CONN-STRATIGRAPH-CONNECTOR-R003`.
 - Cross-repo row: `SCION-CONNECTOR-CONTROL-R019.1` (the SDK components the connector builds on).
 
 ## Assumptions
 
 - A-1: The upstreams, their auth and their operations come from the connector brief. Status: decided D-1. Decision: the SDK client factory owns transport, authentication and TLS of each upstream.
 - A-2: The operations are the brief's real ones. Status: decided D-2. Decision: extend the operations and the rows in the same change.
-- A-3: An empty id is the one input the connector guards. Status: resolved-by-fact `stratigraph_connector/api_client.py:45`. Decision: guard that one input and let the provider refuse the rest.
+- A-3: An empty id is the one input the connector guards. Status: resolved-by-fact `stratigraph_connector/api_client.py:61`. Decision: guard that one input and let the provider refuse the rest.
 
 ## Gap sweep
 
@@ -59,3 +59,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 - Author: the scaffold, from the sample operations; the authoring agent replaces this line with its own name
 - Reviewer: pending. A different agent must run `spec-red-team`, replace this line with its own name and close every finding it records; the scaffold never claims a review happened
+
+## Open: wetland determinations
+
+`CONN-STRATIGRAPH-CONNECTOR-R006` names a `wetland_determinations` method. No documented public service exposes jurisdictional determination records: the national wetland map service lists mapped polygons and a code table only (layer 0 and the code table). The method is therefore not built, and the row stays open until a documented upstream for determination records exists. `wetland_features` is built and bound to its test.

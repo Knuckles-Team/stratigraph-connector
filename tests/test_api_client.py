@@ -6,7 +6,15 @@ import httpx
 import pytest
 from scion_sdk.exceptions import RefusalError
 
-from stratigraph_connector.api_client import MacrostratApi, MrdsApi
+from stratigraph_connector.api_client import (
+    EpqsApi,
+    MacrostratApi,
+    MrdsApi,
+    NwiApi,
+    SdaApi,
+    ThreedepApi,
+    TnmApi,
+)
 from stratigraph_connector.connector_contracts import CONTRACTS
 
 BASE = "https://provider.invalid"
@@ -63,6 +71,108 @@ OPERATIONS = (
         "/arcgis/rest/services/MRDS/Public_MRDS_WMS/MapServer/WMSServer",
         {"service": "x", "version": "x", "request": "x"},
         {"service": "x", "version": "x", "request": "x"},
+        None,
+    ),
+    (
+        SdaApi,
+        "soil_map_units",
+        "post",
+        "/Tabular/post.rest",
+        {"query": "x"},
+        {},
+        {"query": "x", "format": "JSON+COLUMNNAME"},
+    ),
+    (
+        SdaApi,
+        "soil_capability",
+        "post",
+        "/Tabular/post.rest",
+        {"query": "x"},
+        {},
+        {"query": "x", "format": "JSON+COLUMNNAME"},
+    ),
+    (
+        EpqsApi,
+        "elevation_point",
+        "get",
+        "/v1/json",
+        {"x": "x", "y": "x", "wkid": "x", "units": "x", "include_date": "x"},
+        {"x": "x", "y": "x", "wkid": "x", "units": "x", "includeDate": "x"},
+        None,
+    ),
+    (
+        ThreedepApi,
+        "elevation_surface",
+        "get",
+        "/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+        {
+            "bbox": "0,0,0.05,0.05",
+            "bbox_sr": "x",
+            "size": "x",
+            "image_sr": "x",
+            "format": "x",
+            "pixel_type": "x",
+            "f": "x",
+        },
+        {
+            "bbox": "0,0,0.05,0.05",
+            "bboxSR": "x",
+            "size": "x",
+            "imageSR": "x",
+            "format": "x",
+            "pixelType": "x",
+            "f": "x",
+        },
+        None,
+    ),
+    (
+        TnmApi,
+        "lidar_tile_index",
+        "get",
+        "/api/v1/products",
+        {
+            "datasets": "x",
+            "bbox": "0,0,0.25,0.25",
+            "max": "x",
+            "offset": "x",
+            "prod_formats": "x",
+        },
+        {
+            "datasets": "x",
+            "bbox": "0,0,0.25,0.25",
+            "max": "x",
+            "offset": "x",
+            "prodFormats": "x",
+        },
+        None,
+    ),
+    (
+        NwiApi,
+        "wetland_features",
+        "get",
+        "/wetlandsmapservice/rest/services/Wetlands/MapServer/0/query",
+        {
+            "where": "x",
+            "geometry": "x",
+            "geometry_type": "x",
+            "spatial_rel": "x",
+            "in_sr": "x",
+            "out_fields": "x",
+            "return_geometry": "x",
+            "result_record_count": "x",
+            "f": "x",
+        },
+        {
+            "where": "x",
+            "geometry": "x",
+            "geometryType": "x",
+            "spatialRel": "x",
+            "inSR": "x",
+            "outFields": "x",
+            "returnGeometry": "x",
+            "resultRecordCount": "x",
+            "f": "x",
+        },
         None,
     ),
 )
@@ -142,6 +252,52 @@ def test_every_contract_step_declares_its_refusals():
     for contract in CONTRACTS:
         for step in contract.steps:
             assert step.refusals, f"{contract.task}: {step.tool} declares no refusal"
+
+
+# (client class, method, arguments with one guarded argument out of bounds)
+BREACHES = (
+    (
+        ThreedepApi,
+        "elevation_surface",
+        {
+            "bbox": "0,0,1.01,1",
+            "bbox_sr": "x",
+            "size": "x",
+            "image_sr": "x",
+            "format": "x",
+            "pixel_type": "x",
+            "f": "x",
+        },
+    ),
+    (
+        TnmApi,
+        "lidar_tile_index",
+        {
+            "datasets": "x",
+            "bbox": "0,0,1.25,1",
+            "max": "x",
+            "offset": "x",
+            "prod_formats": "x",
+        },
+    ),
+)
+
+
+# spec: CONN-STRATIGRAPH-CONNECTOR-R002
+@pytest.mark.spec("CONN-STRATIGRAPH-CONNECTOR-R002")
+@pytest.mark.parametrize("case", BREACHES)
+def test_a_guarded_argument_out_of_bounds_refuses_before_any_request(case):
+    client, name, args = case
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(200, json={"id": "1"})
+
+    with pytest.raises(RefusalError) as error:
+        getattr(client(_client(handler)), name)(**args)
+    assert error.value.reason == "INVALID_ARGUMENT"
+    assert calls == []
 
 
 # (client class, method, arguments with the path argument empty)

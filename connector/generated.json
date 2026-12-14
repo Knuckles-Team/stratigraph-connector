@@ -14,6 +14,7 @@
   "pytest.ini",
   "specs/README.md",
   "specs/stratigraph-connector/checklists/requirements.md",
+  "specs/stratigraph-connector/data-model.md",
   "specs/stratigraph-connector/plan.md",
   "specs/stratigraph-connector/quickstart.md",
   "specs/stratigraph-connector/requirements.md",

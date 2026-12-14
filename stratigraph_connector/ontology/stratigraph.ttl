@@ -1,0 +1,54 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/stratigraph#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Stratigraph classes. Every class extends the parents the declared catalog of the
+# pinned medulla release holds, through rdfs:subClassOf. The pack never imports
+# the parent ontology. The join properties carry the fleet joins the spec states.
+
+:MacrostratUnit a owl:Class ;
+    rdfs:subClassOf core:ScientificEntity, core:Concept ;
+    rdfs:label "Macrostrat Unit" ;
+    rdfs:comment "A macrostrat unit record the connector serves." .
+
+:MrdsDeposit a owl:Class ;
+    rdfs:subClassOf core:ScientificEntity, core:Concept ;
+    rdfs:label "Mrds Deposit" ;
+    rdfs:comment "A mrds deposit record the connector serves." .
+
+:mineralAnalogue a owl:ObjectProperty ;
+    rdfs:label "mineral analogue" ;
+    rdfs:comment "Links a macrostrat unit to the chemicalentityterm it joins on." ;
+    rdfs:domain :MacrostratUnit ;
+    rdfs:range core:ChemicalEntityTerm .
+
+:depositIdentity a owl:ObjectProperty ;
+    rdfs:label "deposit identity" ;
+    rdfs:comment "Links a mrds deposit to the scientificentity it joins on." ;
+    rdfs:domain :MrdsDeposit ;
+    rdfs:range core:ScientificEntity .
+
+:groundRegion a owl:ObjectProperty ;
+    rdfs:label "ground region" ;
+    rdfs:comment "Links a macrostrat unit to the region it joins on." ;
+    rdfs:domain :MacrostratUnit ;
+    rdfs:range core:Region .
+
+:depositRegion a owl:ObjectProperty ;
+    rdfs:label "deposit region" ;
+    rdfs:comment "Links a mrds deposit to the region it joins on." ;
+    rdfs:domain :MrdsDeposit ;
+    rdfs:range core:Region .
+
+:underlyingRegion a owl:ObjectProperty ;
+    rdfs:label "underlying region" ;
+    rdfs:comment "Links a macrostrat unit to the region it joins on." ;
+    rdfs:domain :MacrostratUnit ;
+    rdfs:range core:Region .
+
+:fossilBearingRegion a owl:ObjectProperty ;
+    rdfs:label "fossil bearing region" ;
+    rdfs:comment "Links a mrds deposit to the region it joins on." ;
+    rdfs:domain :MrdsDeposit ;
+    rdfs:range core:Region .
